@@ -49,6 +49,8 @@ export const parseByTimeline = (attributes, segmentTimeline) => {
     minimumUpdatePeriod = 0,
     media = '',
     sourceDuration,
+    periodDuration = sourceDuration,
+    presentationTimeOffset = 0,
     timescale = 1,
     startNumber = 1,
     periodStart: timeline
@@ -105,8 +107,10 @@ export const parseByTimeline = (attributes, segmentTimeline) => {
             media.indexOf('$Number$') > 0) {
           count = getLiveRValue(attributes, time, duration);
         } else {
-          // TODO: This may be incorrect depending on conclusion of TODO above
-          count = ((sourceDuration * timescale) - time) / duration;
+          // SegmentTimeline uses media time, so the period end must include its offset.
+          const periodEnd = presentationTimeOffset + (periodDuration * timescale);
+
+          count = (periodEnd - time) / duration;
         }
       } else {
         count = (segmentTimeline[nextS].t - time) / duration;
