@@ -273,6 +273,40 @@ QUnit.test('parseByDuration uses endNumber and has correct duration', function(a
   );
 });
 
+QUnit.test('parseByDuration treats endNumber as the number of the last segment', function(assert) {
+  const attributes = {
+    sourceDuration: 11,
+    duration: 4,
+    startNumber: 10,
+    endNumber: '12',
+    type: 'static',
+    periodStart: 0
+  };
+
+  assert.deepEqual(
+    parseTemplateInfo(attributes, []).map(({number, duration}) => [number, duration]),
+    [[10, 4], [11, 4], [12, 3]],
+    'static'
+  );
+
+  assert.deepEqual(
+    parseTemplateInfo(Object.assign({}, attributes, {
+      type: 'dynamic',
+      NOW: 8000,
+      clientOffset: 0,
+      availabilityStartTime: 0
+    }), []).map(({number}) => number),
+    [10, 11, 12],
+    'dynamic'
+  );
+
+  assert.deepEqual(
+    parseTemplateInfo(Object.assign({}, attributes, { endNumber: '9' }), []),
+    [],
+    'no segments if endNumber is before startNumber'
+  );
+});
+
 QUnit.test('uses SegmentTimeline info when no @duration attribute', function(assert) {
   const attributes = {
     startNumber: 0,
