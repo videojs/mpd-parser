@@ -39,6 +39,7 @@ export const segmentRange = {
     const {
       duration,
       timescale = 1,
+      startNumber = 1,
       sourceDuration,
       periodDuration
     } = attributes;
@@ -46,7 +47,7 @@ export const segmentRange = {
     const segmentDuration = duration / timescale;
 
     if (typeof endNumber === 'number') {
-      return { start: 0, end: endNumber };
+      return { start: 0, end: endNumber - startNumber + 1 };
     }
 
     if (typeof periodDuration === 'number') {
@@ -70,6 +71,7 @@ export const segmentRange = {
       clientOffset,
       availabilityStartTime,
       timescale = 1,
+      startNumber = 1,
       duration,
       periodStart = 0,
       minimumUpdatePeriod = 0,
@@ -92,7 +94,9 @@ export const segmentRange = {
 
     return {
       start: Math.max(0, availableStart),
-      end: typeof endNumber === 'number' ? endNumber : Math.min(segmentCount, availableEnd)
+      end: typeof endNumber === 'number' ?
+        endNumber - startNumber + 1 :
+        Math.min(segmentCount, availableEnd)
     };
   }
 };
@@ -158,7 +162,7 @@ export const parseByDuration = (attributes) => {
   const { start, end } = segmentRange[type](attributes);
   const segments = range(start, end).map(toSegments(attributes));
 
-  if (type === 'static') {
+  if (type === 'static' && segments.length) {
     const index = segments.length - 1;
     // section is either a period or the full source
     const sectionDuration =
